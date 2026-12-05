@@ -19,6 +19,13 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+    # Python stays on 3.14 (meta-projects#92, pyproject pins >=3.14,<3.15):
+    # only 3.14.x patch bumps of the base image are proposed.
+    ignore:
+      - dependency-name: "python"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
 
   - package-ecosystem: "github-actions"
     directory: "/"
