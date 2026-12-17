@@ -69,14 +69,24 @@ RUN python -m pip uninstall -y pip
 
 # The pinned base image can lag Debian security updates by days. Upgrade only
 # the packages Trivy flags with a fix already published (currently libpcre2,
-# CVE-2026-103111, zlib1g, CVE-2026-76844 and CVE-2026-85091, and libzstd1,
-# CVE-2026-124851) instead of carrying the CVE until the next digest bump, then
-# drop apt's lists so no extra layer weight or tooling state remains.
+# CVE-2026-103111; zlib1g, CVE-2026-76844 and CVE-2026-85091; libzstd1,
+# CVE-2026-124851; libc6 and libc-bin (glibc), CVE-2026-136270; libssl3t64,
+# openssl and openssl-provider-legacy, CVE-2026-107494 and CVE-2026-124709;
+# and passwd and login.defs (shadow), CVE-2026-150246) instead of carrying the
+# CVE until the next digest bump, then drop apt's lists so no extra layer
+# weight or tooling state remains.
 # Remove libpcre2-8-0 once the digest above ships >= 10.46-1~deb13u3, zlib1g
-# once it ships >= 1:1.3.dfsg+really1.3.1-1+deb13u1 (meta-projects#92), and
-# libzstd1 once it ships >= 1.5.7+dfsg-1+deb13u1.
+# once it ships >= 1:1.3.dfsg+really1.3.1-1+deb13u1 (meta-projects#92),
+# libzstd1 once it ships >= 1.5.7+dfsg-1+deb13u1, libc6 and libc-bin once it
+# ships >= 2.41-12+deb13u6, libssl3t64, openssl and openssl-provider-legacy
+# once it ships >= 3.5.10-1~deb13u1, and passwd and login.defs once it ships
+# >= 1:4.17.5-0+deb13u1.
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends --only-upgrade libpcre2-8-0 zlib1g libzstd1 && \
+    apt-get install -y --no-install-recommends --only-upgrade \
+      libpcre2-8-0 zlib1g libzstd1 \
+      libc6 libc-bin \
+      libssl3t64 openssl openssl-provider-legacy \
+      passwd login.defs && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
